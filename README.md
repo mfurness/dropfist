@@ -26,7 +26,7 @@ You only need a free GitHub account and a web browser.
 
 **Link previews:** the picture shown on Facebook and WhatsApp needs a full address. If you use a different address, change the `https://mfurness.github.io/dropfist/` lines near the top of `index.html`.
 
-**Changing the game later:** upload the changed files the same way. Players get the new version the second time they open the game. To force everyone to download it again, raise the number in `dropfist-1` at the top of `service-worker.js` by one.
+**Changing the game later:** upload the changed files the same way. Players get the new version the second time they open the game. To force everyone to download it again, raise the number in `dropfist-2` at the top of `service-worker.js` by one.
 
 ## Install it as an app
 
@@ -43,7 +43,7 @@ After the first visit it also works without an internet connection.
 | Drop | S or Space | Down or Enter |
 | Special ability | Q or W | Up or Right Shift |
 
-When you play alone, both sets of keys work. Keys 1 to 7 drop straight into a column. Esc or P pauses. On a touch screen or with a mouse, slide to a column and let go. Gamepads work too.
+When you play alone, both sets of keys work. Keys 1 to 7 drop straight into a column. Esc or P pauses, and so does the **Menu** button under the timer, which is also where you leave a fight. On Android the Back button works like Esc. On a touch screen or with a mouse, slide to a column and let go. Gamepads work too.
 
 ## Modes
 

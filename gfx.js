@@ -31,26 +31,37 @@
     if (k >= '0' && k <= '9') { l = 0; r = 4; }
     G[k] = { rows, l, w: r - l + 1 };
   }
-  // Taller letters for phones: the same alphabet stretched to 6 x 9, about a third larger
+  // Letters for phones: the same alphabet stretched to 6 x 9, then drawn with strokes two pixels thick
   const G9 = {}; for (const k in G) {
     const g = G[k], wide = g.w === 5 && !/[TIY1]/.test(k), dot = /[.:;,]/.test(k), order = dot ? [0, 0, 1, 2, 3, 4, 5, 5, 6] : [0, 1, 1, 2, 3, 4, 5, 5, 6];
     if (dot) order.splice(0, 9, 0, 0, 0, 1, 2, 3, 4, 5, 6);
     const rows = order.map(i => { const v = g.rows[i]; return wide ? (v >> 2 << 3) | (v >> 2 & 1) << 2 | v & 3 : v; });
-    G9[k] = { rows, l: g.l, w: wide ? 6 : g.w, n: wide ? 6 : 5 };
+    G9[k] = { rows, l: g.l, w: wide ? 6 : g.w, n: wide ? 6 : 5, bold: 1 };
+    G9[k].w++;
   }
   const tall = sc => GF.Gfx.tall && (sc || 1) === 1;
   const norm = s => String(s).toUpperCase().replace(/[\u2018\u2019]/g, "'").replace(/[\u2013\u2014]/g, '-').replace(/\u00e9|\u00c9/g, 'E');
   const chW = (c, t) => c === ' ' ? t ? 4 : 3 : t ? (G9[c] || G9['?']).w : (G[c] || G['?']).w;
   function textW(s, sc, t) { s = norm(s); if (t == null) t = tall(sc); let w = 0; for (const c of s) w += chW(c, t) + 1; return Math.max(0, w - 1) * (sc || 1); }
   const atlas = {};
+  const lum = c => (c[0] * .3 + c[1] * .59 + c[2] * .11) / 255;
+  const lit = {}; function bright(col) { // on phones no lettering is ever dimmer than this
+    if (lit[col]) return lit[col]; let c = col; if (/^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test(col)) { let v = lum(rgb(col)); if (v > .2) for (let i = 0; i < 9 && v < .64; i++) { c = mixh(c, '#ffffff', .16); v = lum(rgb(c)); } } return lit[col] = c;
+  }
+  function inked(c, col, sh) { // a thick letter with a dark edge all the way round
+    const k = c + col + sh + '|i'; if (atlas[k]) return atlas[k]; const s = glyph(c, sh, 1), g = glyph(c, col, 1), [cv, x] = mk(g.width + 2, 12); for (const [i, j] of [[0, 1], [2, 1], [1, 0], [1, 2], [0, 0], [2, 0], [0, 2], [2, 2], [1, 3]]) x.drawImage(s, i, j); x.drawImage(g, 1, 1); return atlas[k] = cv;
+  }
   function glyph(c, col, t) {
     const k = c + col + (t ? '|9' : ''); if (atlas[k]) return atlas[k]; const F = t ? G9 : G, g = F[c] || F['?'], n = g.n || 5, [cv, x] = mk(g.w, t ? 9 : 7); x.fillStyle = col;
+    if (g.bold) { g.rows.forEach((v, y) => { for (let i = 0; i < g.w - 1; i++) if (v >> n - 1 - i - g.l & 1) x.fillRect(i, y, 2, 1); }); return atlas[k] = cv; }
     g.rows.forEach((v, y) => { for (let i = 0; i < g.w; i++) if (v >> n - 1 - i - g.l & 1) x.fillRect(i, y, 1, 1); }); return atlas[k] = cv;
   }
   /* o: {color, align:'l|c|r', shadow, scale} */
   function text(ctx, s, x, y, o) {
     o = o || {}; s = norm(s); const sc = o.scale || 1, t = o.t === 0 ? false : tall(sc), w = textW(s, sc, t); if (t) y -= 1; x = Math.round(o.align === 'c' ? x - w / 2 : o.align === 'r' ? x - w : x); y = Math.round(y);
     const run = (col, dx, dy) => { let X = x + dx; for (const c of s) { if (c !== ' ') { const g = glyph(c, col, t); ctx.drawImage(g, X, y + dy, g.width * sc, g.height * sc); } X += (chW(c, t) + 1) * sc; } };
+    if (GF.Gfx.tall && o.shadow !== 0) o = Object.assign({}, o, { color: bright(o.color || '#fff') });
+    if (t && o.shadow !== 0) { let X = x - 1; for (const c of s) { if (c !== ' ') ctx.drawImage(inked(c, o.color, o.shadow || '#0a0618'), X, y - 1); X += chW(c, t) + 1; } return w; }
     if (o.shadow !== 0) run(o.shadow || '#0a0618', sc, sc); run(o.color || '#fff', 0, 0); return w;
   }
   function wrap(s, w) {
