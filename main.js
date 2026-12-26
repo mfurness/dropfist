@@ -6,7 +6,14 @@
   const cv = document.getElementById('game'), box = document.getElementById('stage'), ctx = cv.getContext('2d', { alpha: false }); GF.setCtx(ctx); GF.t = 0; GF.fx = new GF.Anim.FX(); const D = () => GF.Save.data;
 
   // ------------------------------------------------------ pixel perfect size
+  // phones with rounded corners: extra room at the short ends, so the glass never cuts off a letter or a button
+  function corners(w, h) {
+    const a = min(screen.width, screen.height), b = max(screen.width, screen.height); if (!(navigator.maxTouchPoints > 0) || a > 600 || b / a < 1.9) return [0, 0, 0, 0]; const land = w > h * 1.05, R = land ? 48 : 56;
+    if (land) { if (w < b * .85) return [0, 0, 0, 0]; const q = max(0, min(R, (w - h * 500 / 300) / 2)); return [0, q, 0, q]; }
+    if (w < a - 4) return [0, 0, 0, 0]; const q = max(0, min(R, (h - w * 520 / 320) / 2)); return [h > b - 60 ? q : 0, 0, q, 0]; // with the address bar showing, the top corners are not ours
+  }
   function size() {
+    const pad = ['Top', 'Right', 'Bottom', 'Left'], vw = box.clientWidth, vh = box.clientHeight, cn = corners(vw, vh); pad.forEach((n, i) => { const e = 'env(safe-area-inset-' + n.toLowerCase() + ', 0px)'; box.style['padding' + n] = cn[i] ? 'max(' + e + ', ' + cn[i].toFixed(1) + 'px)' : ''; });
     const r = box.getBoundingClientRect(), cs = getComputedStyle(box), w = max(160, r.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)), h = max(160, r.height - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)), dpr = window.devicePixelRatio || 1, dw = w * dpr, dh = h * dpr; const land = dw > dh * 1.05; let k = land ? min(dh / 286, dw / 474) : min(dw / 280, dh / 480); k = k >= 2 && floor(k) / dpr < 1.75 ? max(floor(k), land ? min(dh / 300, dw / 500) : min(dw / 320, dh / 520)) : k >= 1 ? floor(k) : max(.4, k); // phones fill the screen, larger screens keep whole pixels
     const W = floor(dw / k), H = floor(dh / k); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; ctx.imageSmoothingEnabled = false; } cv.style.width = W * k / dpr + 'px'; cv.style.height = H * k / dpr + 'px'; GF.W = W; GF.H = H; GF.scale = k; X.tall = k / dpr < 1.75; // small screens get the taller letters
   }

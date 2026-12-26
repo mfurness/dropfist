@@ -26,7 +26,7 @@ You only need a free GitHub account and a web browser.
 
 **Link previews:** the picture shown on Facebook and WhatsApp needs a full address. If you use a different address, change the `https://mfurness.github.io/dropfist/` lines near the top of `index.html`.
 
-**Changing the game later:** upload the changed files the same way. Players get the new version the second time they open the game. To force everyone to download it again, raise the number in `dropfist-2` at the top of `service-worker.js` by one.
+**Changing the game later:** upload the changed files the same way. Players get the new version the second time they open the game. To force everyone to download it again, raise the number in `dropfist-3` at the top of `service-worker.js` by one.
 
 ## Install it as an app
 
